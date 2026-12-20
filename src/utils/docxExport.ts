@@ -498,8 +498,8 @@ function makeExamHeader(exam: ExamData, opts: DocxExportOptions): Array<Paragrap
                 children: [
                   new TextRun({
                     text:
-                      exam.grade === 7 && exam.examCategory === 'comprehensive_hk1'
-                        ? `Môn: Toán Lớp 7 · Tổng hợp Tuần 1 – 18 (40-30-30)`
+                      exam.examCategory === 'comprehensive_hk1'
+                        ? `Môn: Toán Lớp ${exam.grade} · Tổng hợp Tuần 1 – 18 (40-30-30)`
                         : `Môn: Toán Lớp ${exam.grade} · Tuần ${exam.week}${exam.level === 'advanced' ? ' (Nâng cao)' : ''}`,
                     font: FONT_FAMILY,
                     size: SMALL_SIZE,
@@ -680,7 +680,7 @@ function buildGrade5Body(
   for (const q of exam.multipleChoice) {
     items.push(
       makeRichPara(q.question, {
-        prefixBold: `Câu ${q.id} (${formatScoreVi(q.points || 0.5)} điểm): `,
+        prefixBold: `Câu ${q.id} (${formatScoreVi(q.points || 0.5)} điểm${cognitiveSuffix(q.cognitiveLevel)}): `,
         prefixColor: '9D174D',
         spacingBefore: 60,
         spacingAfter: 40,
@@ -716,7 +716,7 @@ function buildGrade5Body(
   // Câu 1
   items.push(
     makeRichPara(exam.essay.q1.prompt, {
-      prefixBold: 'Câu 1 (1 điểm): ',
+      prefixBold: `Câu 1 (1 điểm${cognitiveSuffix(exam.essay.q1.cognitiveLevel)}): `,
       prefixColor: '9D174D',
       spacingBefore: 40,
       spacingAfter: 60,
@@ -799,7 +799,7 @@ function buildGrade5Body(
       spacingAfter: 40,
     }),
     makeRichPara(exam.essay.q2.partA.prompt, {
-      prefixBold: 'a. Đặt tính rồi tính (1 điểm): ',
+      prefixBold: `a. Đặt tính rồi tính (1 điểm${cognitiveSuffix(exam.essay.q2.partA.cognitiveLevel)}): `,
       spacingBefore: 20,
       spacingAfter: 50,
     }),
@@ -850,7 +850,7 @@ function buildGrade5Body(
     }),
     makeSpacer(80),
     makeRichPara(exam.essay.q2.partB.prompt, {
-      prefixBold: 'b. Tính bằng cách thuận tiện (1 điểm): ',
+      prefixBold: `b. Tính bằng cách thuận tiện (1 điểm${cognitiveSuffix(exam.essay.q2.partB.cognitiveLevel)}): `,
       spacingBefore: 20,
       spacingAfter: 50,
     }),
@@ -907,7 +907,7 @@ function buildGrade5Body(
   // Câu 3
   items.push(
     makeRichPara(exam.essay.q3.prompt, {
-      prefixBold: 'Câu 3 (1 điểm): ',
+      prefixBold: `Câu 3 (1 điểm${cognitiveSuffix(exam.essay.q3.cognitiveLevel)}): `,
       prefixColor: '9D174D',
       spacingBefore: 40,
       spacingAfter: 60,
@@ -990,7 +990,7 @@ function buildGrade5Body(
   // Câu 4
   items.push(
     makeRichPara(exam.essay.q4.prompt, {
-      prefixBold: 'Câu 4 (1,5 điểm): ',
+      prefixBold: `Câu 4 (1,5 điểm${cognitiveSuffix(exam.essay.q4.cognitiveLevel)}): `,
       prefixColor: '9D174D',
       spacingBefore: 40,
       spacingAfter: 60,
@@ -1023,7 +1023,9 @@ function buildGrade5Body(
   // Câu 5
   items.push(
     makeRichPara(exam.essay.q5.prompt, {
-      prefixBold: 'Câu 5 (0,5 điểm · Vận dụng cao): ',
+      prefixBold: exam.essay.q5.cognitiveLevel
+        ? `Câu 5 (0,5 điểm${cognitiveSuffix(exam.essay.q5.cognitiveLevel)}): `
+        : 'Câu 5 (0,5 điểm · Vận dụng cao): ',
       prefixColor: '9D174D',
       spacingBefore: 40,
       spacingAfter: 60,
@@ -1606,8 +1608,8 @@ export async function downloadExamAsDocx(
 
   const suffix = options.includeAnswerKey ? '_DapAn' : '';
   let filename: string;
-  if (exam.grade === 7 && exam.examCategory === 'comprehensive_hk1') {
-    filename = `Toan_Lop7_TongHop_Tuan1_18_De${exam.reviewNumber || 1}${suffix}.docx`;
+  if (exam.examCategory === 'comprehensive_hk1') {
+    filename = `Toan_Lop${exam.grade}_TongHop_Tuan1_18_De${exam.reviewNumber || 1}${suffix}.docx`;
   } else {
     const variantTag = exam.variantLabel?.includes('Đề số 2') ? 'De2' : 'De1';
     const levelTag = exam.level === 'advanced' ? 'NangCao' : 'ChuanSGK';

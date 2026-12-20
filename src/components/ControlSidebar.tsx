@@ -33,7 +33,7 @@ interface ControlSidebarProps {
   onChangeWeek: (week: number) => void;
   onChangeLevel: (level: ExamDifficulty) => void;
   onChangePresetNumber: (preset: 1 | 2) => void;
-  onSelectGrade7Review: (reviewNumber: number) => void;
+  onSelectComprehensiveReview: (reviewNumber: number) => void;
   onGeneratePrimary: () => void;
   onGenerateVariant: () => void;
   onSelectSavedExam: (record: SavedExamRecord) => void;
@@ -54,7 +54,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
   onChangeWeek,
   onChangeLevel,
   onChangePresetNumber,
-  onSelectGrade7Review,
+  onSelectComprehensiveReview,
   onGeneratePrimary,
   onGenerateVariant,
   onSelectSavedExam,
@@ -79,6 +79,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
       .filter(
         (entry) =>
           entry.grade === grade &&
+          !entry.examId.startsWith('preset-g5-review-') &&
           !entry.examId.startsWith('preset-g7-review-') &&
           entry.week >= 1 &&
           entry.week <= 35,
@@ -90,7 +91,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
     weeklyCompletedWeeksSet.has(w),
   ).length;
   const isAdvancedUnlocked = completedWeeksCount >= 18;
-  const isGrade7ReviewUnlocked = grade === 7 && completedWeeks1To18Count >= 18;
+  const isComprehensiveReviewUnlocked = completedWeeks1To18Count >= 18;
   const isVariantUnlocked = completedWeeksCount >= 35;
 
   return (
@@ -290,49 +291,47 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           </p>
         </div>
 
-        {/* Grade 7 Comprehensive Review Pack (Weeks 1–18, 40-30-30) — Unlocks after completing Week 1–18 */}
-        {grade === 7 && (
-          <div className="pt-4 border-t border-slate-200 space-y-2.5">
-            <div className="space-y-0.5">
-              <div className="text-xs font-semibold text-slate-800">
-                4. Ôn luyện tổng hợp (Tuần 1 – 18)
-              </div>
-              <div className="text-[11px] text-slate-500">
-                Ma trận Biết 40% · Hiểu 30% · Vận dụng 30% · 90 phút
-              </div>
+        {/* Comprehensive Review Pack (Weeks 1–18, 40-30-30) — Unlocks after completing Week 1–18 for Grade 5 & Grade 7 */}
+        <div className="pt-4 border-t border-slate-200 space-y-2.5">
+          <div className="space-y-0.5">
+            <div className="text-xs font-semibold text-slate-800">
+              4. Ôn luyện tổng hợp (Tuần 1 – 18)
             </div>
-
-            {isGrade7ReviewUnlocked ? (
-              <div className="grid grid-cols-4 gap-1.5">
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
-                  const isActiveReview = activeExamId === `preset-g7-review-${num}`;
-                  return (
-                    <button
-                      key={num}
-                      type="button"
-                      onClick={() => onSelectGrade7Review(num)}
-                      className={`py-2 px-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                        isActiveReview
-                          ? 'border-sky-600 bg-sky-600 text-white shadow-sm'
-                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-800'
-                      }`}
-                    >
-                      Đề {num}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="text-[11px] leading-relaxed text-slate-500">
-                Bộ 8 đề ôn luyện tổng hợp từ Tuần 1 đến Tuần 18 (Biết–Hiểu–Vận dụng 40-30-30) sẽ tự động mở khóa khi học sinh hoàn thành hết Tuần 1 đến Tuần 18 (đã làm{' '}
-                <span className="font-semibold text-slate-700 tabular-nums">
-                  {completedWeeks1To18Count}/18
-                </span>{' '}
-                tuần).
-              </p>
-            )}
+            <div className="text-[11px] text-slate-500">
+              Ma trận Biết 40% · Hiểu 30% · Vận dụng 30% · {grade === 5 ? '40 phút' : '90 phút'}
+            </div>
           </div>
-        )}
+
+          {isComprehensiveReviewUnlocked ? (
+            <div className="grid grid-cols-4 gap-1.5">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
+                const isActiveReview = activeExamId === `preset-g${grade}-review-${num}`;
+                return (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => onSelectComprehensiveReview(num)}
+                    className={`py-2 px-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                      isActiveReview
+                        ? 'border-sky-600 bg-sky-600 text-white shadow-sm'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-800'
+                    }`}
+                  >
+                    Đề {num}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-[11px] leading-relaxed text-slate-500">
+              Bộ 8 đề ôn luyện tổng hợp Lớp {grade} từ Tuần 1 đến Tuần 18 (Biết–Hiểu–Vận dụng 40-30-30) sẽ tự động mở khóa khi học sinh hoàn thành hết Tuần 1 đến Tuần 18 (đã làm{' '}
+              <span className="font-semibold text-slate-700 tabular-nums">
+                {completedWeeks1To18Count}/18
+              </span>{' '}
+              tuần).
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Saved Exams & Score History */}
@@ -437,9 +436,11 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
                   >
                     <div className="flex items-center justify-between font-semibold text-slate-900">
                       <span>
-                        {entry.examId.startsWith('preset-g7-review-')
-                          ? `Lớp 7 · Tổng hợp Đề ${entry.examId.replace('preset-g7-review-', '')}`
-                          : `Lớp ${entry.grade} · Tuần ${entry.week}`}
+                        {entry.examId.startsWith('preset-g5-review-')
+                          ? `Lớp 5 · Tổng hợp Đề ${entry.examId.replace('preset-g5-review-', '')}`
+                          : entry.examId.startsWith('preset-g7-review-')
+                            ? `Lớp 7 · Tổng hợp Đề ${entry.examId.replace('preset-g7-review-', '')}`
+                            : `Lớp ${entry.grade} · Tuần ${entry.week}`}
                       </span>
                       <span className="font-mono-math tabular-nums text-sky-700">
                         {formatScoreVi(entry.totalScore)} / 10 đ

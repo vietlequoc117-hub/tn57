@@ -18,7 +18,7 @@ import {
   type GradeLevel,
   type ViewMode,
 } from './data/curriculum.ts';
-import { getGrade7ReviewExamRecord, getPresetExamRecord } from './data/presets/index.ts';
+import { getComprehensiveReviewExamRecord, getPresetExamRecord } from './data/presets/index.ts';
 import { downloadExamAsDocx } from './utils/docxExport.ts';
 import type {
   EssayGradingResponse,
@@ -162,6 +162,9 @@ export default function App() {
     setErrorMsg(null);
   };
 
+  const isComprehensiveReviewId = (examId?: string | null): boolean =>
+    Boolean(examId && (examId.startsWith('preset-g5-review-') || examId.startsWith('preset-g7-review-')));
+
   const getWeeklyCompletedSet = (
     targetGrade: GradeLevel,
     history: ScoreHistoryEntry[],
@@ -171,7 +174,7 @@ export default function App() {
         .filter(
           (entry) =>
             entry.grade === targetGrade &&
-            !entry.examId.startsWith('preset-g7-review-') &&
+            !isComprehensiveReviewId(entry.examId) &&
             entry.week >= 1 &&
             entry.week <= 35,
         )
@@ -186,8 +189,11 @@ export default function App() {
     return getWeeklyCompletedSet(targetGrade, history).size >= 18;
   };
 
-  const isGrade7ReviewUnlockedFor = (history: ScoreHistoryEntry[]): boolean => {
-    const completed = getWeeklyCompletedSet(7, history);
+  const isComprehensiveReviewUnlockedFor = (
+    targetGrade: GradeLevel,
+    history: ScoreHistoryEntry[],
+  ): boolean => {
+    const completed = getWeeklyCompletedSet(targetGrade, history);
     for (let w = 1; w <= 18; w++) {
       if (!completed.has(w)) return false;
     }
@@ -229,11 +235,10 @@ export default function App() {
     }
   };
 
-  const handleSelectGrade7Review = (reviewNumber: number) => {
-    if (!isGrade7ReviewUnlockedFor(scoreHistory)) return;
-    const rec = getGrade7ReviewExamRecord(reviewNumber);
+  const handleSelectComprehensiveReview = (reviewNumber: number) => {
+    if (!isComprehensiveReviewUnlockedFor(grade, scoreHistory)) return;
+    const rec = getComprehensiveReviewExamRecord(grade, reviewNumber);
     if (!rec) return;
-    setGrade(7);
     setLevel('standard');
     setActiveRecord(rec);
     resetAttemptState(true);
@@ -423,7 +428,7 @@ export default function App() {
           onChangeWeek={handleChangeWeek}
           onChangeLevel={handleChangeLevel}
           onChangePresetNumber={handleChangePresetNumber}
-          onSelectGrade7Review={handleSelectGrade7Review}
+          onSelectComprehensiveReview={handleSelectComprehensiveReview}
           onGeneratePrimary={() => generateExam(false)}
           onGenerateVariant={() => generateExam(true)}
           onSelectSavedExam={(rec) => {
@@ -459,7 +464,7 @@ export default function App() {
           onClearHistory={() => {
             clearScoreHistory();
             setScoreHistory([]);
-            if (level === 'advanced' || activeRecord?.id.startsWith('preset-g7-review-')) {
+            if (level === 'advanced' || isComprehensiveReviewId(activeRecord?.id)) {
               setLevel('standard');
               tryLoadCached(grade, week, 'standard', presetNumber);
             }
@@ -623,8 +628,8 @@ export default function App() {
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="space-y-1">
                     <div className="text-xs font-semibold text-sky-700">
-                      {exam.grade === 7 && exam.examCategory === 'comprehensive_hk1'
-                        ? `Toán Lớp 7 · Kết nối tri thức · Tổng hợp Tuần 1 – 18 · ${exam.matrixLabel || 'Biết 40% · Hiểu 30% · Vận dụng 30%'}`
+                      {exam.examCategory === 'comprehensive_hk1'
+                        ? `Toán Lớp ${exam.grade} · Kết nối tri thức · Tổng hợp Tuần 1 – 18 · ${exam.matrixLabel || 'Biết 40% · Hiểu 30% · Vận dụng 30%'}`
                         : `Toán Lớp ${exam.grade} · Kết nối tri thức với cuộc sống · Tuần ${exam.week}${
                             exam.level === 'advanced' ? ' · Mức độ Nâng cao' : ' · Chuẩn SGK'
                           }`}

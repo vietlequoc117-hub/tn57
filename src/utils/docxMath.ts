@@ -52,8 +52,14 @@ const SYMBOL_MAP: Array<[RegExp, string]> = [
   [/\\right\]/g, ']'],
   [/\\left\|/g, '|'],
   [/\\right\|/g, '|'],
+  [/\\Rightarrow/g, '⇒'],
+  [/\\rightarrow/g, '→'],
+  [/\\dots/g, '…'],
+  [/\\ldots/g, '…'],
+  [/\\cdots/g, '⋯'],
   [/\\,/g, ' '],
   [/\\;/g, ' '],
+  [/\\ /g, ' '],
 ];
 
 export function cleanMathSymbolsForDocx(raw: string): string {

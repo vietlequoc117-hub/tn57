@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ViewMode } from '../data/curriculum.ts';
 import type {
+  CognitiveLevel,
   Grade5Exam,
   Grade5StudentAnswers,
   GradingResult,
@@ -25,6 +26,13 @@ interface Grade5ExamViewProps {
 }
 
 const OPTION_KEYS: OptionKey[] = ['A', 'B', 'C', 'D'];
+
+function cognitiveSuffix(level?: CognitiveLevel): string {
+  if (level === 'biet') return ' · Biết';
+  if (level === 'hieu') return ' · Hiểu';
+  if (level === 'van_dung') return ' · Vận dụng';
+  return '';
+}
 
 export const Grade5ExamView: React.FC<Grade5ExamViewProps> = ({
   exam,
@@ -63,7 +71,7 @@ export const Grade5ExamView: React.FC<Grade5ExamViewProps> = ({
                 <div className="flex flex-wrap items-start gap-2.5">
                   <QuestionBadge
                     label={`Câu ${q.id}`}
-                    pointsText={`${formatScoreVi(q.points || 0.5)} điểm`}
+                    pointsText={`${formatScoreVi(q.points || 0.5)} điểm${cognitiveSuffix(q.cognitiveLevel)}`}
                   />
                   <div className="flex-1 text-[15px] leading-relaxed font-medium text-slate-900">
                     <MathRenderer text={q.question} />
@@ -158,7 +166,10 @@ export const Grade5ExamView: React.FC<Grade5ExamViewProps> = ({
         {/* Câu 1 (1 điểm) */}
         <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 print-avoid-break">
           <div className="flex flex-wrap items-start gap-2.5">
-            <QuestionBadge label="Câu 1" pointsText="1 điểm" />
+            <QuestionBadge
+              label="Câu 1"
+              pointsText={`1 điểm${cognitiveSuffix(exam.essay.q1.cognitiveLevel)}`}
+            />
             <div className="flex-1 text-[15px] font-medium leading-relaxed">
               <MathRenderer text={exam.essay.q1.prompt} />
             </div>
@@ -228,7 +239,7 @@ export const Grade5ExamView: React.FC<Grade5ExamViewProps> = ({
           {/* 2a. Đặt tính rồi tính */}
           <div className="space-y-2.5">
             <p className="text-[15px] font-semibold text-slate-900">
-              a. Đặt tính rồi tính (1 điểm):{' '}
+              a. Đặt tính rồi tính (1 điểm{cognitiveSuffix(exam.essay.q2.partA.cognitiveLevel)}):{' '}
               <span className="font-normal text-slate-600">
                 <MathRenderer text={exam.essay.q2.partA.prompt} />
               </span>
@@ -287,7 +298,7 @@ export const Grade5ExamView: React.FC<Grade5ExamViewProps> = ({
           {/* 2b. Tính bằng cách thuận tiện */}
           <div className="space-y-2.5 pt-2 border-t border-slate-100">
             <p className="text-[15px] font-semibold text-slate-900">
-              b. Tính bằng cách thuận tiện (1 điểm):{' '}
+              b. Tính bằng cách thuận tiện (1 điểm{cognitiveSuffix(exam.essay.q2.partB.cognitiveLevel)}):{' '}
               <span className="font-normal text-slate-600">
                 <MathRenderer text={exam.essay.q2.partB.prompt} />
               </span>
@@ -349,7 +360,10 @@ export const Grade5ExamView: React.FC<Grade5ExamViewProps> = ({
         {/* Câu 3 (1 điểm) */}
         <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 print-avoid-break">
           <div className="flex flex-wrap items-start gap-2.5">
-            <QuestionBadge label="Câu 3" pointsText="1 điểm" />
+            <QuestionBadge
+              label="Câu 3"
+              pointsText={`1 điểm${cognitiveSuffix(exam.essay.q3.cognitiveLevel)}`}
+            />
             <div className="flex-1 text-[15px] font-medium leading-relaxed">
               <MathRenderer text={exam.essay.q3.prompt} />
             </div>
@@ -433,7 +447,10 @@ export const Grade5ExamView: React.FC<Grade5ExamViewProps> = ({
         {/* Câu 4 (1,5 điểm) */}
         <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 print-avoid-break">
           <div className="flex flex-wrap items-start gap-2.5">
-            <QuestionBadge label="Câu 4" pointsText="1,5 điểm" />
+            <QuestionBadge
+              label="Câu 4"
+              pointsText={`1,5 điểm${cognitiveSuffix(exam.essay.q4.cognitiveLevel)}`}
+            />
             <div className="flex-1 text-[15px] font-medium leading-relaxed">
               <MathRenderer text={exam.essay.q4.prompt} />
             </div>
@@ -488,7 +505,14 @@ export const Grade5ExamView: React.FC<Grade5ExamViewProps> = ({
         {/* Câu 5 (0,5 điểm) */}
         <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 print-avoid-break">
           <div className="flex flex-wrap items-start gap-2.5">
-            <QuestionBadge label="Câu 5" pointsText="0,5 điểm · Vận dụng cao" />
+            <QuestionBadge
+              label="Câu 5"
+              pointsText={
+                exam.essay.q5.cognitiveLevel
+                  ? `0,5 điểm${cognitiveSuffix(exam.essay.q5.cognitiveLevel)}`
+                  : '0,5 điểm · Vận dụng cao'
+              }
+            />
             <div className="flex-1 text-[15px] font-medium leading-relaxed">
               <MathRenderer text={exam.essay.q5.prompt} />
             </div>

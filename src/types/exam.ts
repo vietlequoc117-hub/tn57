@@ -1,10 +1,12 @@
 import type { ExamDifficulty, GradeLevel } from '../data/curriculum.ts';
 
 export type OptionKey = 'A' | 'B' | 'C' | 'D';
+export type CognitiveLevel = 'biet' | 'hieu' | 'van_dung';
 
 export interface Grade5MultipleChoiceQuestion {
   id: number;
   points: number;
+  cognitiveLevel?: CognitiveLevel;
   question: string;
   svg?: string;
   options: {
@@ -55,6 +57,9 @@ export interface Grade5Exam {
   grade: 5;
   week: number;
   level: ExamDifficulty;
+  examCategory?: 'weekly' | 'comprehensive_hk1';
+  reviewNumber?: number;
+  matrixLabel?: string;
   title: string;
   subtitle: string;
   timeMinutes: number;
@@ -63,6 +68,7 @@ export interface Grade5Exam {
   essay: {
     q1: {
       points: number;
+      cognitiveLevel?: CognitiveLevel;
       prompt: string;
       svg?: string;
       items: Grade5Question1Item[];
@@ -70,16 +76,19 @@ export interface Grade5Exam {
     q2: {
       points: number;
       partA: {
+        cognitiveLevel?: CognitiveLevel;
         prompt: string;
         items: Grade5CalculationItem[];
       };
       partB: {
+        cognitiveLevel?: CognitiveLevel;
         prompt: string;
         items: Grade5ConvenientCalcItem[];
       };
     };
     q3: {
       points: number;
+      cognitiveLevel?: CognitiveLevel;
       prompt: string;
       svg?: string;
       tableData?: {
@@ -90,6 +99,7 @@ export interface Grade5Exam {
     };
     q4: {
       points: number;
+      cognitiveLevel?: CognitiveLevel;
       prompt: string;
       svg?: string;
       solutionSteps: string[];
@@ -98,6 +108,7 @@ export interface Grade5Exam {
     };
     q5: {
       points: number;
+      cognitiveLevel?: CognitiveLevel;
       prompt: string;
       svg?: string;
       solutionSteps: string[];
@@ -106,8 +117,6 @@ export interface Grade5Exam {
     };
   };
 }
-
-export type CognitiveLevel = 'biet' | 'hieu' | 'van_dung';
 
 export interface Grade7MultipleChoiceQuestion {
   id: number;
