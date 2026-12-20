@@ -65,7 +65,7 @@ export function getScoreHistory(): ScoreHistoryEntry[] {
 
 export function saveScoreEntry(entry: ScoreHistoryEntry): ScoreHistoryEntry[] {
   const existing = getScoreHistory();
-  const next = [entry, ...existing].slice(0, 50);
+  const next = [entry, ...existing].slice(0, 250);
   localStorage.setItem(SCORE_HISTORY_KEY, JSON.stringify(next));
   return next;
 }

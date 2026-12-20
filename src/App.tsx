@@ -10,6 +10,7 @@ import {
   Loader2,
   AlertTriangle,
   Sparkles,
+  FileDown,
 } from 'lucide-react';
 import {
   getWeekInfo,
@@ -17,7 +18,8 @@ import {
   type GradeLevel,
   type ViewMode,
 } from './data/curriculum.ts';
-import { getPresetExamRecord } from './data/presets/index.ts';
+import { getGrade7ReviewExamRecord, getPresetExamRecord } from './data/presets/index.ts';
+import { downloadExamAsDocx } from './utils/docxExport.ts';
 import type {
   EssayGradingResponse,
   ExamData,
@@ -104,6 +106,7 @@ export default function App() {
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [isGrading, setIsGrading] = useState(false);
+  const [isExportingDocx, setIsExportingDocx] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [gradingResult, setGradingResult] = useState<GradingResult | null>(null);
 
@@ -159,14 +162,36 @@ export default function App() {
     setErrorMsg(null);
   };
 
+  const getWeeklyCompletedSet = (
+    targetGrade: GradeLevel,
+    history: ScoreHistoryEntry[],
+  ): Set<number> => {
+    return new Set(
+      history
+        .filter(
+          (entry) =>
+            entry.grade === targetGrade &&
+            !entry.examId.startsWith('preset-g7-review-') &&
+            entry.week >= 1 &&
+            entry.week <= 35,
+        )
+        .map((entry) => entry.week),
+    );
+  };
+
   const isAdvancedUnlockedFor = (
     targetGrade: GradeLevel,
     history: ScoreHistoryEntry[],
   ): boolean => {
-    const completedWeeks = new Set(
-      history.filter((entry) => entry.grade === targetGrade).map((entry) => entry.week),
-    );
-    return completedWeeks.size >= 18;
+    return getWeeklyCompletedSet(targetGrade, history).size >= 18;
+  };
+
+  const isGrade7ReviewUnlockedFor = (history: ScoreHistoryEntry[]): boolean => {
+    const completed = getWeeklyCompletedSet(7, history);
+    for (let w = 1; w <= 18; w++) {
+      if (!completed.has(w)) return false;
+    }
+    return true;
   };
 
   const handleChangeGrade = (nextGrade: GradeLevel) => {
@@ -204,14 +229,22 @@ export default function App() {
     }
   };
 
+  const handleSelectGrade7Review = (reviewNumber: number) => {
+    if (!isGrade7ReviewUnlockedFor(scoreHistory)) return;
+    const rec = getGrade7ReviewExamRecord(reviewNumber);
+    if (!rec) return;
+    setGrade(7);
+    setLevel('standard');
+    setActiveRecord(rec);
+    resetAttemptState(true);
+    setErrorMsg(null);
+  };
+
   const isVariantUnlockedFor = (
     targetGrade: GradeLevel,
     history: ScoreHistoryEntry[],
   ): boolean => {
-    const completedWeeks = new Set(
-      history.filter((entry) => entry.grade === targetGrade).map((entry) => entry.week),
-    );
-    return completedWeeks.size >= 35;
+    return getWeeklyCompletedSet(targetGrade, history).size >= 35;
   };
 
   const generateExam = async (variantMode: boolean) => {
@@ -340,6 +373,23 @@ export default function App() {
     }
   };
 
+  const handleDownloadDocx = async (includeAnswerKey: boolean) => {
+    if (!activeRecord) return;
+    setIsExportingDocx(true);
+    setErrorMsg(null);
+    try {
+      await downloadExamAsDocx(activeRecord.exam, {
+        studentName,
+        studentClass,
+        includeAnswerKey,
+      });
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Không thể tạo file Word (.docx).');
+    } finally {
+      setIsExportingDocx(false);
+    }
+  };
+
   const weekInfo = getWeekInfo(grade, week);
   const exam = activeRecord?.exam ?? null;
   const displayTimeMinutes = exam ? (exam.grade === 5 ? 40 : exam.timeMinutes) : 40;
@@ -373,6 +423,7 @@ export default function App() {
           onChangeWeek={handleChangeWeek}
           onChangeLevel={handleChangeLevel}
           onChangePresetNumber={handleChangePresetNumber}
+          onSelectGrade7Review={handleSelectGrade7Review}
           onGeneratePrimary={() => generateExam(false)}
           onGenerateVariant={() => generateExam(true)}
           onSelectSavedExam={(rec) => {
@@ -408,7 +459,7 @@ export default function App() {
           onClearHistory={() => {
             clearScoreHistory();
             setScoreHistory([]);
-            if (level === 'advanced') {
+            if (level === 'advanced' || activeRecord?.id.startsWith('preset-g7-review-')) {
               setLevel('standard');
               tryLoadCached(grade, week, 'standard', presetNumber);
             }
@@ -448,33 +499,63 @@ export default function App() {
               )}
             </div>
 
-            {exam && mode === 'practice' && (
-              <div className="flex items-center gap-2.5">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-sm font-mono-math tabular-nums">
-                  <Clock className="w-4 h-4 text-sky-600" />
-                  <span>{formatDuration(elapsedSeconds)}</span>
-                  <span className="text-slate-400">/</span>
-                  <span className="text-slate-500">{displayTimeMinutes}:00</span>
-                </div>
-                {!gradingResult && (
+            {exam && (
+              <div className="flex flex-wrap items-center gap-2.5">
+                {mode === 'practice' && (
                   <>
-                    <button
-                      type="button"
-                      onClick={() => setTimerRunning((r) => !r)}
-                      title={timerRunning ? 'Tạm dừng đồng hồ' : 'Tiếp tục bấm giờ'}
-                      className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer"
-                    >
-                      {timerRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => resetAttemptState(true)}
-                      title="Làm lại từ đầu"
-                      className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer"
-                    >
-                      <RotateCcw className="w-4 h-4" />
-                    </button>
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-sm font-mono-math tabular-nums">
+                      <Clock className="w-4 h-4 text-sky-600" />
+                      <span>{formatDuration(elapsedSeconds)}</span>
+                      <span className="text-slate-400">/</span>
+                      <span className="text-slate-500">{displayTimeMinutes}:00</span>
+                    </div>
+                    {!gradingResult && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setTimerRunning((r) => !r)}
+                          title={timerRunning ? 'Tạm dừng đồng hồ' : 'Tiếp tục bấm giờ'}
+                          className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer"
+                        >
+                          {timerRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => resetAttemptState(true)}
+                          title="Làm lại từ đầu"
+                          className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer"
+                        >
+                          <RotateCcw className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
                   </>
+                )}
+
+                <button
+                  type="button"
+                  disabled={isExportingDocx}
+                  onClick={() => handleDownloadDocx(false)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {isExportingDocx ? (
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                  ) : (
+                    <FileDown className="w-4 h-4 shrink-0" />
+                  )}
+                  <span>{isExportingDocx ? 'Đang xuất .docx...' : 'Tải file Word (.docx)'}</span>
+                </button>
+
+                {gradingResult && (
+                  <button
+                    type="button"
+                    disabled={isExportingDocx}
+                    onClick={() => handleDownloadDocx(true)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <FileDown className="w-4 h-4 shrink-0" />
+                    <span>Tải đáp án (.docx)</span>
+                  </button>
                 )}
               </div>
             )}
@@ -542,8 +623,11 @@ export default function App() {
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="space-y-1">
                     <div className="text-xs font-semibold text-sky-700">
-                      Toán Lớp {exam.grade} · Kết nối tri thức với cuộc sống · Tuần {exam.week}
-                      {exam.level === 'advanced' ? ' · Mức độ Nâng cao' : ' · Chuẩn SGK'}
+                      {exam.grade === 7 && exam.examCategory === 'comprehensive_hk1'
+                        ? `Toán Lớp 7 · Kết nối tri thức · Tổng hợp Tuần 1 – 18 · ${exam.matrixLabel || 'Biết 40% · Hiểu 30% · Vận dụng 30%'}`
+                        : `Toán Lớp ${exam.grade} · Kết nối tri thức với cuộc sống · Tuần ${exam.week}${
+                            exam.level === 'advanced' ? ' · Mức độ Nâng cao' : ' · Chuẩn SGK'
+                          }`}
                     </div>
                     <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight text-balance">
                       {exam.title}

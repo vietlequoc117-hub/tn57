@@ -1,6 +1,7 @@
 import React from 'react';
 import type { ViewMode } from '../data/curriculum.ts';
 import type {
+  CognitiveLevel,
   Grade7Exam,
   Grade7StudentAnswers,
   GradingResult,
@@ -25,6 +26,19 @@ interface Grade7ExamViewProps {
 }
 
 const OPTION_KEYS: OptionKey[] = ['A', 'B', 'C', 'D'];
+
+function formatCognitiveLabel(level?: CognitiveLevel): string {
+  if (level === 'biet') return 'Biết';
+  if (level === 'hieu') return 'Hiểu';
+  if (level === 'van_dung') return 'Vận dụng';
+  return '';
+}
+
+function formatPointsWithLevel(points: number, level?: CognitiveLevel): string {
+  const base = `${formatScoreVi(points)} điểm`;
+  const tag = formatCognitiveLabel(level);
+  return tag ? `${base} · ${tag}` : base;
+}
 
 export const Grade7ExamView: React.FC<Grade7ExamViewProps> = ({
   exam,
@@ -71,7 +85,7 @@ export const Grade7ExamView: React.FC<Grade7ExamViewProps> = ({
                   <div className="flex flex-wrap items-start gap-2.5">
                     <QuestionBadge
                       label={`Câu ${q.id}`}
-                      pointsText={`${formatScoreVi(q.points || 0.25)} điểm`}
+                      pointsText={formatPointsWithLevel(q.points || 0.25, q.cognitiveLevel)}
                     />
                     <div className="flex-1 text-[15px] leading-relaxed font-medium">
                       <MathRenderer text={q.question} />
@@ -214,6 +228,11 @@ export const Grade7ExamView: React.FC<Grade7ExamViewProps> = ({
                             </td>
                             <td className="border border-slate-300 px-3 py-2.5 leading-relaxed">
                               <MathRenderer text={stmt.text} />
+                              {stmt.cognitiveLevel && (
+                                <span className="ml-1.5 text-xs text-slate-500">
+                                  ({formatCognitiveLabel(stmt.cognitiveLevel)})
+                                </span>
+                              )}
                             </td>
                             <td className="border border-slate-300 px-3 py-2.5 text-center">
                               {isPractice ? (
@@ -359,7 +378,7 @@ export const Grade7ExamView: React.FC<Grade7ExamViewProps> = ({
                   <div className="flex flex-wrap items-start gap-2.5">
                     <QuestionBadge
                       label={`Câu ${q.id}`}
-                      pointsText={`${formatScoreVi(q.points || 0.5)} điểm`}
+                      pointsText={formatPointsWithLevel(q.points || 0.5, q.cognitiveLevel)}
                     />
                     <div className="flex-1 text-[15px] font-medium leading-relaxed">
                       <MathRenderer text={q.question} />
@@ -447,7 +466,8 @@ export const Grade7ExamView: React.FC<Grade7ExamViewProps> = ({
                 <span className="font-bold text-sky-900">{part.label})</span>{' '}
                 <MathRenderer text={part.prompt} />
                 <span className="ml-1.5 text-xs italic text-slate-500">
-                  ({formatScoreVi(part.points || 0.5)}đ)
+                  ({formatScoreVi(part.points || 0.5)}đ
+                  {part.cognitiveLevel ? ` · ${formatCognitiveLabel(part.cognitiveLevel)}` : ''})
                 </span>
               </div>
             ))}
@@ -524,7 +544,8 @@ export const Grade7ExamView: React.FC<Grade7ExamViewProps> = ({
                 <strong className="text-sky-900">{part.label})</strong>{' '}
                 <MathRenderer text={part.prompt} />{' '}
                 <span className="italic text-xs text-slate-500">
-                  ({formatScoreVi(part.points || 0.5)} điểm)
+                  ({formatScoreVi(part.points || 0.5)} điểm
+                  {part.cognitiveLevel ? ` · ${formatCognitiveLabel(part.cognitiveLevel)}` : ''})
                 </span>
               </div>
             ))}
@@ -578,7 +599,10 @@ export const Grade7ExamView: React.FC<Grade7ExamViewProps> = ({
         {/* Bài 3 (1,0 điểm) - Bài toán thực tế */}
         <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3 print-avoid-break">
           <div className="flex flex-wrap items-start gap-2.5">
-            <QuestionBadge label="Bài 3" pointsText="1,0 điểm" />
+            <QuestionBadge
+              label="Bài 3"
+              pointsText={formatPointsWithLevel(exam.part4Essay.bai3.points || 1, exam.part4Essay.bai3.cognitiveLevel)}
+            />
             <div className="flex-1 text-[15px] font-medium leading-relaxed">
               <MathRenderer text={exam.part4Essay.bai3.stem} />
             </div>

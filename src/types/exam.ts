@@ -107,10 +107,13 @@ export interface Grade5Exam {
   };
 }
 
+export type CognitiveLevel = 'biet' | 'hieu' | 'van_dung';
+
 export interface Grade7MultipleChoiceQuestion {
   id: number;
   points: number;
   domain: 'algebra' | 'geometry' | 'statistics';
+  cognitiveLevel?: CognitiveLevel;
   question: string;
   svg?: string;
   options: {
@@ -129,6 +132,7 @@ export interface Grade7TrueFalseStatement {
   isTrue: boolean;
   explanation: string;
   points: number;
+  cognitiveLevel?: CognitiveLevel;
 }
 
 export interface Grade7TrueFalseQuestion {
@@ -142,6 +146,7 @@ export interface Grade7TrueFalseQuestion {
 export interface Grade7ShortAnswerQuestion {
   id: number;
   points: number;
+  cognitiveLevel?: CognitiveLevel;
   question: string;
   svg?: string;
   displayAnswer: string;
@@ -155,12 +160,16 @@ export interface Grade7EssayPart {
   result: string;
   solutionSteps: string[];
   points: number;
+  cognitiveLevel?: CognitiveLevel;
 }
 
 export interface Grade7Exam {
   grade: 7;
   week: number;
   level: ExamDifficulty;
+  examCategory?: 'weekly' | 'comprehensive_hk1';
+  reviewNumber?: number;
+  matrixLabel?: string;
   title: string;
   subtitle: string;
   timeMinutes: number;
@@ -184,12 +193,14 @@ export interface Grade7Exam {
         solutionSteps: string[];
         finalConclusion: string;
         points: number;
+        cognitiveLevel?: CognitiveLevel;
       }>;
     };
     bai3: {
       points: number;
       stem: string;
       svg?: string;
+      cognitiveLevel?: CognitiveLevel;
       solutionSteps: string[];
       conclusionPrompts: Array<{
         label: string;
