@@ -189,17 +189,6 @@ export default function App() {
     return getWeeklyCompletedSet(targetGrade, history).size >= 18;
   };
 
-  const isComprehensiveReviewUnlockedFor = (
-    targetGrade: GradeLevel,
-    history: ScoreHistoryEntry[],
-  ): boolean => {
-    const completed = getWeeklyCompletedSet(targetGrade, history);
-    for (let w = 1; w <= 18; w++) {
-      if (!completed.has(w)) return false;
-    }
-    return true;
-  };
-
   const handleChangeGrade = (nextGrade: GradeLevel) => {
     setGrade(nextGrade);
     const nextLevel: ExamDifficulty =
@@ -236,7 +225,6 @@ export default function App() {
   };
 
   const handleSelectComprehensiveReview = (reviewNumber: number) => {
-    if (!isComprehensiveReviewUnlockedFor(grade, scoreHistory)) return;
     const rec = getComprehensiveReviewExamRecord(grade, reviewNumber);
     if (!rec) return;
     setLevel('standard');
@@ -464,7 +452,7 @@ export default function App() {
           onClearHistory={() => {
             clearScoreHistory();
             setScoreHistory([]);
-            if (level === 'advanced' || isComprehensiveReviewId(activeRecord?.id)) {
+            if (level === 'advanced') {
               setLevel('standard');
               tryLoadCached(grade, week, 'standard', presetNumber);
             }

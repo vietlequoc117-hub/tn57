@@ -87,11 +87,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
       .map((entry) => entry.week),
   );
   const completedWeeksCount = weeklyCompletedWeeksSet.size;
-  const completedWeeks1To18Count = Array.from({ length: 18 }, (_, i) => i + 1).filter((w) =>
-    weeklyCompletedWeeksSet.has(w),
-  ).length;
   const isAdvancedUnlocked = completedWeeksCount >= 18;
-  const isComprehensiveReviewUnlocked = completedWeeks1To18Count >= 18;
   const isVariantUnlocked = completedWeeksCount >= 35;
 
   return (
@@ -291,7 +287,7 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
           </p>
         </div>
 
-        {/* Comprehensive Review Pack (Weeks 1–18, 40-30-30) — Unlocks after completing Week 1–18 for Grade 5 & Grade 7 */}
+        {/* Comprehensive Review Pack (Weeks 1–18, 40-30-30) — Always available for Grade 5 & Grade 7 */}
         <div className="pt-4 border-t border-slate-200 space-y-2.5">
           <div className="space-y-0.5">
             <div className="text-xs font-semibold text-slate-800">
@@ -302,35 +298,25 @@ export const ControlSidebar: React.FC<ControlSidebarProps> = ({
             </div>
           </div>
 
-          {isComprehensiveReviewUnlocked ? (
-            <div className="grid grid-cols-4 gap-1.5">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
-                const isActiveReview = activeExamId === `preset-g${grade}-review-${num}`;
-                return (
-                  <button
-                    key={num}
-                    type="button"
-                    onClick={() => onSelectComprehensiveReview(num)}
-                    className={`py-2 px-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                      isActiveReview
-                        ? 'border-sky-600 bg-sky-600 text-white shadow-sm'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-800'
-                    }`}
-                  >
-                    Đề {num}
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-[11px] leading-relaxed text-slate-500">
-              Bộ 8 đề ôn luyện tổng hợp Lớp {grade} từ Tuần 1 đến Tuần 18 (Biết–Hiểu–Vận dụng 40-30-30) sẽ tự động mở khóa khi học sinh hoàn thành hết Tuần 1 đến Tuần 18 (đã làm{' '}
-              <span className="font-semibold text-slate-700 tabular-nums">
-                {completedWeeks1To18Count}/18
-              </span>{' '}
-              tuần).
-            </p>
-          )}
+          <div className="grid grid-cols-4 gap-1.5">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
+              const isActiveReview = activeExamId === `preset-g${grade}-review-${num}`;
+              return (
+                <button
+                  key={num}
+                  type="button"
+                  onClick={() => onSelectComprehensiveReview(num)}
+                  className={`py-2 px-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                    isActiveReview
+                      ? 'border-sky-600 bg-sky-600 text-white shadow-sm'
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-sky-50 hover:border-sky-300 hover:text-sky-800'
+                  }`}
+                >
+                  Đề {num}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
